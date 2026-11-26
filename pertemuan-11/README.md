@@ -49,3 +49,107 @@ Pemeriksaan ini dilakukan untuk memastikan fitur P10 tetap dapat digunakan sebag
 Dokumentasi pengembangan P11 disiapkan pada folder `pertemuan-11` dalam berkas `README.md`. Dokumentasi mencatat tahapan persiapan, pemeriksaan aplikasi, analisis persyaratan, implementasi, pengujian, serta pengelolaan versi pekerjaan menggunakan Git.
 
 Hasil pengembangan pada workspace utama akan disalin ke folder `pertemuan-11` sebagai arsip pekerjaan. Setiap tahapan pengembangan akan didokumentasikan, diuji, dan disimpan ke repositori GitHub secara bertahap.
+
+## B. Analisis Konsep dan Persyaratan Serah Terima Kendaraan
+
+### B.1. Memahami Alur Pemenuhan atau Penyerahan dalam Siklus Transaksi
+
+Proses serah terima kendaraan merupakan kelanjutan dari proses checkout dan verifikasi pembayaran DP pada P9, serta pelunasan pada P10. Transaksi yang telah disetujui dapat dilanjutkan ke tahap penyerahan apabila persyaratan yang ditentukan telah terpenuhi.
+
+Alur penyerahan kendaraan pada P11 meliputi:
+
+1. Penyewa datang untuk mengambil kendaraan berdasarkan transaksi yang telah disetujui.
+2. Admin memeriksa identitas penyewa dan dokumen persyaratan.
+3. Admin memastikan pembayaran DP telah diverifikasi valid.
+4. Admin menyampaikan perjanjian sewa dan memastikan penyewa memahami ketentuannya.
+5. Admin menyerahkan seluruh kendaraan dalam satu transaksi beserta kunci dan dokumen pendukung.
+6. Admin mencatat waktu aktual penyerahan melalui aplikasi.
+7. Sistem mengubah status transaksi menjadi aktif.
+
+Seluruh kendaraan dalam satu transaksi diserahkan secara bersamaan dan menjadi tanggung jawab penyewa yang tercatat pada transaksi tersebut.
+
+Proses pengembalian kendaraan, pencatatan kondisi kendaraan setelah dikembalikan, dan perubahan status transaksi menjadi selesai merupakan materi P12.
+
+### B.2. Mengidentifikasi Persyaratan Transaksi yang Dapat Diserahterimakan
+
+Tidak semua transaksi dapat langsung diproses ke tahap penyerahan. Sistem harus memastikan transaksi memenuhi persyaratan sebelum admin melakukan konfirmasi.
+
+Persyaratan transaksi yang dapat diserahterimakan meliputi:
+
+1. Transaksi memiliki status disetujui.
+2. Transaksi memiliki pembayaran DP dengan status valid.
+3. Data penyewa tersedia.
+4. Dokumen KTP dan SIM A penyewa tersedia.
+5. Transaksi memiliki sekurang-kurangnya satu kendaraan yang tercatat.
+6. Transaksi belum pernah diproses pada tahap serah terima.
+
+Apabila salah satu persyaratan belum terpenuhi, proses serah terima tidak boleh dilanjutkan. Admin dapat melengkapi dokumen KTP dan SIM A melalui formulir yang disediakan sebelum melakukan konfirmasi penyerahan.
+
+### B.3. Mengidentifikasi Persyaratan Pembayaran dan Dokumen Penyewa
+
+Pembayaran dan dokumen penyewa merupakan persyaratan penting dalam proses penyerahan kendaraan. Pada P11, pembayaran DP harus sudah diverifikasi oleh admin dengan status valid. Proses serah terima tidak membuat pembayaran baru dan tidak mengubah riwayat pembayaran yang telah dicatat pada P9 dan P10.
+
+Dokumen penyewa yang wajib tersedia adalah:
+
+1. Kartu Tanda Penduduk (KTP).
+2. Surat Izin Mengemudi (SIM A).
+
+Kedua dokumen tersebut disimpan melalui kolom `ft_ktp` dan `ft_sim_a` pada tabel `t_penyewa`. Apabila dokumen belum tersedia, admin wajib mengunggah dokumen sebelum melakukan konfirmasi serah terima.
+
+Berkas yang diunggah harus berupa JPEG, PNG, atau WEBP dengan ukuran maksimal 5 MB. Ketentuan tersebut diterapkan agar dokumen dapat disimpan dan dikelola sesuai validasi unggah berkas pada aplikasi.
+
+### B.4. Memahami Relasi Data Transaksi, Pembayaran, Pengguna, dan Objek
+
+Proses serah terima membutuhkan data dari beberapa tabel yang saling berhubungan. Setiap tabel memiliki tanggung jawab dalam menyediakan informasi yang diperlukan.
+
+Tabel yang digunakan meliputi:
+
+1. `t_sewa` menyimpan data utama transaksi, periode sewa, waktu pengambilan, status transaksi, dan identitas penyewa.
+2. `t_bayar` menyimpan informasi pembayaran DP, termasuk jenis pembayaran, nominal, status verifikasi, dan waktu verifikasi.
+3. `t_penyewa` menyimpan identitas penyewa serta nama berkas KTP dan SIM A.
+4. `t_pilih` menyimpan detail kendaraan yang dipilih dalam suatu transaksi.
+5. `t_mobil` menyimpan informasi kendaraan, termasuk nomor polisi, nama kendaraan, dan status unit.
+
+Relasi data tersebut digunakan untuk menampilkan informasi transaksi secara terintegrasi. Tabel `t_sewa` menjadi data utama transaksi, sedangkan tabel lainnya menyediakan informasi pembayaran, penyewa, dan kendaraan yang terkait.
+
+Pengambilan data dilakukan menggunakan MySQLi dan prepared statement. Dengan demikian, Model dapat memperoleh data dari beberapa tabel tanpa mencampurkan logika pengelolaan data dengan tampilan antarmuka.
+
+### B.5. Mengidentifikasi Perubahan Status dan Pencatatan Waktu Penyerahan
+
+Setelah seluruh persyaratan terpenuhi dan kendaraan benar-benar diserahkan, sistem harus mencatat waktu aktual penyerahan dan memperbarui status transaksi.
+
+Ketentuan perubahan data pada P11 meliputi:
+
+1. Kolom `t_sewa.wkt_ambil` diperbarui menggunakan waktu aktual ketika kendaraan diserahkan.
+2. Kolom `t_sewa.status_sewa` diubah menjadi `aktif`.
+3. Status kendaraan pada tabel `t_mobil` tetap `disewa`, karena perubahan status tersebut telah dilakukan pada tahap verifikasi pembayaran P9.
+4. Data pembayaran tidak ditambahkan atau diubah pada proses serah terima.
+5. Satu transaksi hanya dapat diproses satu kali pada tahap serah terima.
+
+Pencatatan waktu aktual menggantikan waktu rencana pengambilan yang sebelumnya tersimpan pada `wkt_ambil`. Tanggal pengambilan tetap menggunakan `tgl_mulai`.
+
+Pembaruan data transaksi harus dilakukan secara konsisten. Apabila proses gagal, perubahan data tidak boleh tersimpan sebagian.
+
+### B.6. Menganalisis Kebutuhan Implementasi Model, View, dan Controller
+
+Berdasarkan alur dan persyaratan yang telah diidentifikasi, implementasi P11 dibagi ke dalam tiga komponen utama MVC.
+
+**1. Model**
+
+Model bertanggung jawab mengambil data transaksi, pembayaran, penyewa, dan kendaraan menggunakan MySQLi serta prepared statement. Model juga memeriksa persyaratan serah terima dan menyimpan perubahan waktu serta status transaksi secara konsisten.
+
+**2. Controller**
+
+Controller bertanggung jawab menangani permintaan daftar transaksi, detail transaksi, dan konfirmasi serah terima. Controller menerapkan validasi, sanitasi, pengendalian akses admin, pola Post-Redirect-Get (PRG), serta pencegahan pemrosesan ulang.
+
+**3. View**
+
+View bertanggung jawab menyajikan daftar transaksi yang memenuhi persyaratan, informasi detail transaksi, data penyewa, pembayaran DP, seluruh kendaraan, dan dokumen wajib. View juga menyediakan formulir untuk mengunggah dokumen serta melakukan konfirmasi serah terima.
+
+Ketiga komponen tersebut harus bekerja secara terintegrasi dengan tetap mempertahankan pemisahan tanggung jawab MVC. Implementasi dimulai dari Model pada bagian C, dilanjutkan Controller pada bagian D, integrasi route dan menu pada bagian E, serta View pada bagian F.
+
+### B.7. Dokumentasi dan Repositori Git
+
+Analisis konsep dan persyaratan serah terima kendaraan pada P11 telah didokumentasikan pada berkas `pertemuan-11/README.md`. Dokumentasi ini mencakup alur penyerahan kendaraan, persyaratan transaksi, dokumen penyewa, relasi data, perubahan status dan pencatatan waktu penyerahan, serta analisis kebutuhan implementasi MVC.
+
+Hasil analisis Tahap B menjadi dasar pengembangan Model, Controller, route, menu, dan View pada tahap selanjutnya. Dokumentasi dan hasil pekerjaan disimpan secara bertahap menggunakan Git agar perubahan pengembangan dapat tercatat dan dikelola dengan baik.
