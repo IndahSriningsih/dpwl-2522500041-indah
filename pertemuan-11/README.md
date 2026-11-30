@@ -213,3 +213,35 @@ pembatasan metode HTTP, validasi unggahan dokumen, dan pola Post-Redirect-Get (P
 Pemeriksaan implementasi dilakukan dengan memastikan setiap method Controller menggunakan method
 Model yang sesuai. Pengujian fungsional melalui browser dilaksanakan setelah integrasi Route, View,
 dan Controller selesai.
+
+### D.7. Implementasi Controller Serah Terima D.1–D.6
+
+Pada tahap D.1 sampai D.6 dilakukan implementasi Controller Serah Terima pada aplikasi Sistem Informasi Penyewaan Kendaraan. Controller dibuat untuk menangani permintaan admin dalam melihat daftar transaksi, melihat detail transaksi, memproses serah terima kendaraan, serta mengelola validasi dokumen dan pesan proses.
+
+**1. D.1 – Membuat Method Index**
+
+Method `index()` dibuat untuk menampilkan daftar transaksi penyewaan kendaraan yang siap diproses serah terima. Method ini menerapkan pemeriksaan akses admin dan mengambil data transaksi melalui `SerahTerima_model`. Data yang diperoleh kemudian dikirimkan ke View `admin/serah_terima`.
+
+**2. D.2 – Membuat Method Detail**
+
+Method `detail()` dibuat untuk menampilkan informasi detail transaksi penyewaan kendaraan. Method ini menerima parameter kode penyewaan, melakukan validasi kode, kemudian mengambil informasi transaksi, penyewa, dan kendaraan melalui Model. Data tersebut selanjutnya ditampilkan pada View `admin/serah_terima_detail`.
+
+**3. D.3 – Membuat Method Proses Serah Terima**
+
+Method `proses()` dibuat untuk menangani proses konfirmasi serah terima kendaraan. Method ini memastikan permintaan dilakukan melalui metode POST, mengambil data transaksi, mengelola unggahan dokumen apabila diperlukan, serta meneruskan proses serah terima kepada Model.
+
+**4. D.4 – Mengintegrasikan Controller dengan Model**
+
+Controller diintegrasikan dengan `SerahTerima_model` untuk mengambil daftar transaksi, menampilkan detail transaksi, serta memproses serah terima kendaraan. Integrasi ini bertujuan untuk menjaga pemisahan tanggung jawab antara Controller dan Model sesuai dengan konsep arsitektur MVC.
+
+**5. D.5 – Menambahkan Validasi dan Pengelolaan Upload Dokumen**
+
+Pada tahap ini ditambahkan fungsi pendukung untuk validasi metode HTTP, upload dokumen KTP dan SIM A, pengelolaan file baru, serta penghapusan file lama. Validasi upload meliputi pemeriksaan jenis file, ukuran file, MIME, dan validitas gambar. File yang diunggah disimpan pada folder `uploads/penyewa/`.
+
+**6. D.6 – Menerapkan Pola Post-Redirect-Get (PRG)**
+
+Controller menerapkan pola Post-Redirect-Get (PRG) dengan menyimpan flash message pada session dan mengarahkan admin ke halaman tujuan. Method `redirectDenganPesan()` digunakan untuk menyimpan pesan sementara dan melakukan redirect. Flash message diambil pada method `index()` dan `detail()`, kemudian dihapus setelah ditampilkan. Penerapan PRG membantu mengurangi risiko pengiriman ulang formulir ketika halaman dimuat ulang setelah proses serah terima.
+
+**Kesimpulan**
+
+Implementasi Controller Serah Terima dari D.1 sampai D.6 telah mencakup pengelolaan daftar transaksi, detail transaksi, proses konfirmasi serah terima, integrasi Controller dengan Model, validasi upload dokumen, serta penerapan pola Post-Redirect-Get (PRG). Controller telah disiapkan untuk melanjutkan tahap integrasi Route, View, dan pengujian fungsional pada aplikasi Sistem Informasi Penyewaan Kendaraan.
