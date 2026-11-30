@@ -245,3 +245,67 @@ Controller menerapkan pola Post-Redirect-Get (PRG) dengan menyimpan flash messag
 **Kesimpulan**
 
 Implementasi Controller Serah Terima dari D.1 sampai D.6 telah mencakup pengelolaan daftar transaksi, detail transaksi, proses konfirmasi serah terima, integrasi Controller dengan Model, validasi upload dokumen, serta penerapan pola Post-Redirect-Get (PRG). Controller telah disiapkan untuk melanjutkan tahap integrasi Route, View, dan pengujian fungsional pada aplikasi Sistem Informasi Penyewaan Kendaraan.
+
+### F.8. Dokumentasi Implementasi View Serah Terima (F.1–F.7)
+
+Pada tahap F, dilakukan implementasi dan pemeriksaan View untuk fitur serah terima kendaraan pada aplikasi Sistem Informasi Penyewaan Kendaraan. Implementasi terdiri dari dua halaman utama, yaitu halaman daftar serah terima dan halaman detail serah terima.
+
+**1. F.1. Membuat View Daftar Serah Terima**
+
+Berkas `application/views/admin/serah_terima.php` dibuat untuk menampilkan daftar transaksi penyewaan yang siap diproses serah terima. Informasi yang ditampilkan meliputi kode transaksi, identitas penyewa, nomor HP, tanggal dan waktu pengambilan, jumlah kendaraan, ketersediaan dokumen KTP dan SIM A, serta status transaksi.
+
+Halaman menggunakan template header, sidebar, dan footer AdminLTE agar tampilannya terintegrasi dengan halaman administrasi aplikasi.
+
+**2. F.2. Membuat View Detail Serah Terima**
+
+Berkas `application/views/admin/serah_terima_detail.php` dibuat untuk menampilkan informasi lengkap transaksi dan menyediakan formulir konfirmasi serah terima.
+
+Informasi yang ditampilkan meliputi identitas penyewa, periode sewa, informasi pembayaran DP, daftar kendaraan, serta dokumen KTP dan SIM A.
+
+Formulir menggunakan metode `POST` dan `multipart/form-data` untuk mendukung unggah atau penggantian dokumen penyewa. Dokumen yang belum tersedia wajib diunggah, sedangkan penggantian dokumen yang sudah tersedia bersifat opsional.
+
+**3. F.3. Pemeriksaan Tampilan dan Integrasi Formulir**
+
+Pemeriksaan dilakukan terhadap kesesuaian data yang dikirim oleh Controller dengan variabel yang digunakan pada kedua View.
+
+Halaman daftar diperiksa untuk memastikan informasi transaksi, notifikasi, dan tautan detail ditampilkan dengan benar. Halaman detail diperiksa untuk memastikan informasi penyewa, pembayaran DP, kendaraan, dokumen KTP dan SIM A, serta formulir konfirmasi ditampilkan sesuai kondisi data.
+
+**4. F.4. Menampilkan Seluruh Kendaraan Transaksi**
+
+View detail menampilkan seluruh kendaraan yang terkait dengan satu kode transaksi melalui variabel `$daftarKendaraan`.
+
+Informasi kendaraan meliputi nomor polisi, nama kendaraan, tarif snapshot per hari, lama sewa, dan status kendaraan. Seluruh kendaraan dalam satu transaksi diserahterimakan secara bersamaan kepada penyewa yang tercatat.
+
+View hanya menampilkan status kendaraan sebagai informasi. Proses serah terima P11 tidak mengubah status kendaraan.
+
+**5. F.5. Menampilkan dan Mengelola Dokumen Penyewa**
+
+View detail menampilkan ketersediaan dokumen KTP dan SIM A beserta tautan untuk melihat dokumen yang telah tersimpan pada direktori `uploads/penyewa/`.
+
+Formulir menyediakan input unggah dokumen. Dokumen yang belum tersedia wajib diunggah, sedangkan dokumen yang sudah tersedia dapat diganti secara opsional.
+
+Petunjuk pada formulir mencantumkan format JPEG, PNG, dan WEBP dengan ukuran maksimal 5 MB. Validasi berkas dilakukan oleh Controller.
+
+**6. F.6. Formulir Konfirmasi Serah Terima**
+
+Formulir konfirmasi digunakan admin untuk mencatat bahwa seluruh kendaraan, kunci, dan dokumen pendukung telah diserahkan secara fisik kepada penyewa.
+
+Formulir dikirim menggunakan metode `POST` ke route proses serah terima berdasarkan kode transaksi dan menggunakan `multipart/form-data` untuk mendukung unggah dokumen.
+
+Sebelum permintaan dikirimkan, sistem menampilkan konfirmasi kepada admin. Setelah proses berhasil, sistem mencatat waktu aktual pengambilan pada kolom `wkt_ambil` dan mengubah status transaksi menjadi `aktif`.
+
+Transaksi yang sudah berstatus `aktif` tidak dapat diproses kembali.
+
+**7. F.7. Menguji Integrasi View**
+
+Pengujian dilakukan melalui peramban untuk memastikan halaman daftar dan detail serah terima terintegrasi dengan Controller, Model, dan route aplikasi.
+
+Pemeriksaan meliputi akses menu Serah Terima melalui sidebar, tampilan daftar transaksi, navigasi menuju halaman detail, informasi penyewa, pembayaran DP, seluruh kendaraan, dokumen KTP dan SIM A, serta fungsi formulir konfirmasi serah terima.
+
+Pengujian juga memastikan formulir hanya tersedia ketika transaksi memenuhi kondisi yang dipersyaratkan dan tidak ditampilkan kembali setelah transaksi berstatus `aktif`.
+
+**Kesimpulan**
+
+Tahap F telah mencakup pembuatan dua halaman View, pemeriksaan integrasi data Controller dan View, penampilan seluruh kendaraan, pengelolaan dokumen penyewa, serta formulir konfirmasi serah terima.
+
+Dengan selesainya tahapan F.1 sampai F.7, tampilan fitur serah terima kendaraan P11 telah disiapkan untuk mendukung proses administrasi penyerahan kendaraan kepada penyewa. Validasi akhir dan perubahan status transaksi tetap ditangani oleh Controller dan Model.
