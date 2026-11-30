@@ -153,3 +153,15 @@ Ketiga komponen tersebut harus bekerja secara terintegrasi dengan tetap memperta
 Analisis konsep dan persyaratan serah terima kendaraan pada P11 telah didokumentasikan pada berkas `pertemuan-11/README.md`. Dokumentasi ini mencakup alur penyerahan kendaraan, persyaratan transaksi, dokumen penyewa, relasi data, perubahan status dan pencatatan waktu penyerahan, serta analisis kebutuhan implementasi MVC.
 
 Hasil analisis Tahap B menjadi dasar pengembangan Model, Controller, route, menu, dan View pada tahap selanjutnya. Dokumentasi dan hasil pekerjaan disimpan secara bertahap menggunakan Git agar perubahan pengembangan dapat tercatat dan dikelola dengan baik.
+
+
+### C. Implementasi Model Serah Terima
+DESAIN DAN PEMROGRAMAN WEB LANJUTAN - PERTEMUAN 11
+Modul P11 – DPWL – 2026/2027 Gasal – v1.0 – by Yohanes Setiawan Japriadi | Halaman 14
+Membuat `application/models/SerahTerima_model.php` untuk mengelola pengambilan daftar dan detail
+transaksi serah terima serta pemrosesan penyerahan kendaraan. Model menggunakan MySQLi, prepared
+statement, kueri lintas tabel, validasi persyaratan transaksi, dan transaksi basis data.
+Proses serah terima memeriksa status transaksi, validitas pembayaran DP, kelengkapan dokumen KTP dan
+SIM A, serta keberadaan kendaraan. Jika seluruh persyaratan terpenuhi, sistem mencatat waktu aktual
+pengambilan dan mengubah status transaksi menjadi `aktif`. Status kendaraan tetap `disewa`.
+Pengujian fungsional Model: dilanjutkan setelah integrasi Controller, route, dan View.
