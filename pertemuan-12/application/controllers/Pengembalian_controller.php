@@ -45,6 +45,42 @@ exit('Detail pengembalian belum dapat ditampilkan. '
 . 'Silakan coba kembali.');
 }
 }
+
+/**
+ * Menampilkan daftar transaksi yang siap dikembalikan.
+ */
+public function index(): void
+{
+    require_admin_login();
+    $this->wajibMetode('GET');
+
+    try {
+        $daftarPengembalian = $this->model
+            ->getDaftarPengembalian();
+
+        $flash = $_SESSION['flash_pengembalian'] ?? null;
+        unset($_SESSION['flash_pengembalian']);
+
+        $this->view('admin/pengembalian', [
+            'username' => $_SESSION['admin_username'],
+            'daftarPengembalian' => $daftarPengembalian,
+            'flash' => $flash
+        ]);
+
+    } catch (Throwable $e) {
+        error_log(
+            'Daftar pengembalian gagal ditampilkan: '
+            . $e->getMessage()
+        );
+
+        http_response_code(500);
+        exit(
+            'Daftar pengembalian belum dapat ditampilkan. '
+            . 'Silakan coba kembali.'
+        );
+    }
+}
+
 /**
 * Memproses pengembalian seluruh kendaraan dalam satu transaksi.
 */

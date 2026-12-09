@@ -150,3 +150,92 @@ dpwl-nim-nama/
  │ └── templates/
  │ └── sidebar.php
  └── README.md
+
+### F.3. Menampilkan Informasi Transaksi dan Seluruh Kendaraan
+View detail menampilkan informasi transaksi, identitas penyewa, periode sewa, tanggal dan waktu 
+pengambilan, serta status transaksi. Informasi tersebut diterima melalui variabel `$detail` dari 
+Controller.
+Seluruh kendaraan yang terkait dengan transaksi ditampilkan melalui `$daftarKendaraan`. Informasi 
+yang disajikan meliputi nomor polisi, nama kendaraan, tarif snapshot per hari, lama sewa, dan status 
+kendaraan.
+Pengembalian dicatat untuk seluruh kendaraan dalam satu transaksi. Oleh karena itu, admin perlu 
+memeriksa seluruh kendaraan sebelum menentukan kondisi pengembalian.
+F.4. Menampilkan Informasi Pembayaran Pelunasan
+Pembayaran pelunasan menjadi dasar persyaratan pengembalian pada P12.
+
+### F.4. Menampilkan Informasi Pembayaran Pelunasan
+Modul P12 – DPWL – 2026/2027 Gasal – v1.0 – by Yohanes Setiawan Japriadi | Halaman 38
+DESAIN DAN PEMROGRAMAN WEB LANJUTAN - PERTEMUAN 12
+Modul P12 – DPWL – 2026/2027 Gasal – v1.0 – by Yohanes Setiawan Japriadi | Halaman 39
+View detail menampilkan kode pembayaran, tanggal pembayaran, nominal pelunasan, metode pembayaran, 
+dan status pembayaran. Informasi tersebut diterima melalui variabel `$detail` dari Controller.
+Kode pembayaran pelunasan dikirim melalui input tersembunyi `kode_bayar` pada formulir pengembalian. 
+Model tetap melakukan validasi untuk memastikan pembayaran berstatus valid, merupakan pembayaran 
+milik transaksi yang diproses, dan belum pernah digunakan untuk pencatatan pengembalian.
+F.5. Menampilkan Formulir dan Persyaratan Pengembalian
+Formulir pengembalian digunakan admin untuk mencatat kondisi aktual kendaraan ketika diteri
+
+### F.5. Menampilkan Formulir dan Persyaratan Pengembalian
+View detail menyediakan formulir untuk mencatat kondisi pengembalian kendaraan. Formulir ditampilkan 
+apabila transaksi berstatus `lunas`, kode pembayaran pelunasan tersedia, dan daftar kendaraan tidak 
+kosong.
+Formulir menyediakan pilihan kondisi `normal`, `terlambat`, dan `rusak`, serta kolom keterangan yang 
+wajib diisi dengan batas maksimal 255 karakter. Data dikirim menggunakan metode HTTP POST ke route 
+proses pengembalian berdasarkan kode transaksi.
+Atribut `required` dan `maxlength` digunakan untuk membantu validasi masukan pada sisi peramban. 
+Validasi akhir persyaratan pengembalian tetap dilakukan oleh Model.
+
+### F.6. Menampilkan Kondisi Kendaraan dan Keterangan Pengembalian
+Formulir pengembalian menyediakan tiga pilihan kondisi, yaitu `normal`, `terlambat`, dan `rusak`.
+- Kondisi `normal` mengubah status transaksi menjadi `selesai` dan seluruh kendaraan menjadi 
+`tersedia`.
+- Kondisi `terlambat` mempertahankan status transaksi `lunas` sampai denda diterbitkan dan dibayar 
+pada P13, sedangkan seluruh kendaraan menjadi `tersedia`.
+- Kondisi `rusak` mengubah status transaksi menjadi `selesai` dan seluruh kendaraan dalam transaksi 
+menjadi `tidaktersedia`.
+### F.7. Pengujian Integrasi View, Controller, dan Model
+
+Pengujian dilakukan melalui aplikasi menggunakan akun admin untuk memastikan bahwa View, Controller, Model, dan Route pada fitur pengembalian kendaraan telah terintegrasi dengan baik. Pemeriksaan basis data dilakukan melalui phpMyAdmin dengan mencocokkan data pada tabel `t_kembali`, `t_sewa`, dan `t_mobil`.
+
+#### Hasil Pengujian
+
+| No. | Skenario | Hasil Aktual | Status |
+|---|---|---|---|
+| 1 | Menampilkan daftar transaksi siap dikembalikan | [Tuliskan hasil pengujian tampilan daftar transaksi.] | [Berhasil/Gagal/Belum diuji] |
+| 2 | Menampilkan detail transaksi dan seluruh kendaraan | [Tuliskan hasil pengujian halaman detail transaksi.] | [Berhasil/Gagal/Belum diuji] |
+| 3 | Pengembalian normal | [Tuliskan hasil penyimpanan pengembalian normal dan perubahan status transaksi serta kendaraan.] | [Berhasil/Gagal/Belum diuji] |
+| 4 | Pengembalian terlambat | [Tuliskan hasil penyimpanan pengembalian terlambat dan pemeriksaan status transaksi serta kendaraan.] | [Berhasil/Gagal/Belum diuji] |
+| 5 | Pengembalian rusak | [Tuliskan hasil penyimpanan pengembalian rusak dan perubahan status kendaraan.] | [Berhasil/Gagal/Belum diuji] |
+| 6 | Transaksi belum lunas | [Tuliskan respons aplikasi ketika transaksi belum lunas diproses.] | [Berhasil/Gagal/Belum diuji] |
+| 7 | Pembayaran pelunasan tidak valid atau bukan milik transaksi | [Tuliskan respons aplikasi ketika pembayaran tidak memenuhi persyaratan.] | [Berhasil/Gagal/Belum diuji] |
+| 8 | Pembayaran pelunasan sudah digunakan | [Tuliskan respons aplikasi ketika pembayaran yang sama digunakan kembali.] | [Berhasil/Gagal/Belum diuji] |
+| 9 | Transaksi tanpa kendaraan | [Tuliskan respons aplikasi ketika transaksi tidak memiliki kendaraan.] | [Berhasil/Gagal/Belum diuji] |
+| 10 | Keterangan kosong | [Tuliskan respons validasi ketika keterangan tidak diisi.] | [Berhasil/Gagal/Belum diuji] |
+| 11 | Keterangan melebihi 255 karakter | [Tuliskan respons validasi ketika keterangan melebihi batas karakter.] | [Berhasil/Gagal/Belum diuji] |
+| 12 | Kegagalan penyimpanan dan rollback | [Tuliskan hasil pemeriksaan ketika proses penyimpanan mengalami kegagalan.] | [Berhasil/Gagal/Belum diuji] |
+
+#### Pemeriksaan Basis Data
+
+Pemeriksaan dilakukan menggunakan phpMyAdmin untuk memastikan konsistensi data setelah proses pengembalian kendaraan.
+
+1. **Tabel `t_kembali`**
+
+   Memeriksa apakah data pengembalian berhasil tersimpan, meliputi kode pengembalian, waktu pengembalian, status pengembalian, keterangan, dan kode pembayaran.
+
+2. **Tabel `t_sewa`**
+
+   Memeriksa perubahan status transaksi sesuai kondisi pengembalian. Pengembalian normal dan rusak mengubah status transaksi menjadi `selesai`, sedangkan pengembalian terlambat mempertahankan status `lunas`.
+
+3. **Tabel `t_mobil`**
+
+   Memeriksa perubahan status seluruh kendaraan yang terkait dengan transaksi. Kendaraan menjadi `tersedia` untuk kondisi normal dan terlambat, sedangkan untuk kondisi rusak seluruh kendaraan dalam transaksi menjadi `tidaktersedia`.
+
+Pemeriksaan juga dilakukan untuk memastikan satu transaksi hanya memiliki satu pencatatan pengembalian dan satu kode pembayaran pelunasan tidak digunakan kembali untuk pengembalian lain.
+
+#### Catatan Pengujian dan Debugging
+
+[Isi bagian ini dengan kendala yang ditemukan selama pengujian, penyebab kendala, tindakan perbaikan yang dilakukan, dan hasil pengujian ulang. Jika tidak ditemukan kendala, tuliskan bahwa pengujian berjalan tanpa kendala.]
+
+**Kesimpulan Pengujian:**
+
+[Isi berdasarkan hasil pengujian aktual. Jelaskan skenario yang berhasil, skenario yang gagal, dan skenario yang belum diuji. Pastikan kesimpulan sesuai dengan hasil pemeriksaan aplikasi dan basis data.]
