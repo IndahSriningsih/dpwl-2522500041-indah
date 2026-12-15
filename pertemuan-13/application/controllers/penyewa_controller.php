@@ -1,4 +1,5 @@
-<?php
+ <?php
+
 require_once APPPATH . 'models/Penyewa_model.php';
 require_once APPPATH . 'models/Transaksi_model.php';
 
@@ -75,9 +76,7 @@ class Penyewa_controller extends Controller
     $alamat = trim((string) ($_POST['almt_lngkp'] ?? ''));
     $passwordSaatIni = (string) ($_POST['password_saat_ini'] ?? '');
     $passwordBaru = (string) ($_POST['password_baru'] ?? '');
-    $konfirmasiPassword = (string) (
-      $_POST['konfirmasi_password'] ?? ''
-    );
+    $konfirmasiPassword = (string) ($_POST['konfirmasi_password'] ?? '');
 
     $old = [
       'nik' => $nik,
@@ -96,7 +95,7 @@ class Penyewa_controller extends Controller
 
         $_SESSION['flash_penyewa_nav'] = [
           'type' => 'danger',
-          'message' => 'Keranjang Anda masih kosong.'
+          'message' => 'Data akun tidak ditemukan.'
         ];
 
         header('Location: ' . site_url('auth/login-penyewa'));
@@ -135,9 +134,7 @@ class Penyewa_controller extends Controller
           );
 
           if ($passwordHashBaru === false) {
-            throw new RuntimeException(
-              'Pembuatan hash password baru gagal.'
-            );
+            throw new RuntimeException('Pembuatan hash password baru gagal.');
           }
         }
       }
@@ -159,11 +156,7 @@ class Penyewa_controller extends Controller
       $uploadKtp = $this->uploadFotoPenyewa('ft_ktp');
 
       if (!$uploadKtp['success']) {
-        $this->renderProfilError(
-          $profil,
-          $old,
-          $uploadKtp['error']
-        );
+        $this->renderProfilError($profil, $old, $uploadKtp['error']);
         return;
       }
 
@@ -175,12 +168,7 @@ class Penyewa_controller extends Controller
 
       if (!$uploadSim['success']) {
         $this->hapusFotoPenyewa($uploadedFiles);
-
-        $this->renderProfilError(
-          $profil,
-          $old,
-          $uploadSim['error']
-        );
+        $this->renderProfilError($profil, $old, $uploadSim['error']);
         return;
       }
 
@@ -188,7 +176,6 @@ class Penyewa_controller extends Controller
         $uploadedFiles[] = $uploadSim['filename'];
       }
 
-      // Foto lama dipertahankan jika tidak ada file baru.
       $ftKtpBaru = $uploadKtp['filename']
         ?? ($profil['ft_ktp'] ?? null);
 
@@ -217,33 +204,19 @@ class Penyewa_controller extends Controller
         return;
       }
 
-      // Hapus foto lama hanya setelah database berhasil diperbarui.
       $fotoLama = [];
 
-      if (
-        $uploadKtp['filename'] !== null &&
-        !empty($profil['ft_ktp'])
-      ) {
-        $fotoLama[] = [
-          'ft_ktp',
-          $profil['ft_ktp']
-        ];
+      if ($uploadKtp['filename'] !== null && !empty($profil['ft_ktp'])) {
+        $fotoLama[] = ['ft_ktp', $profil['ft_ktp']];
       }
 
-      if (
-        $uploadSim['filename'] !== null &&
-        !empty($profil['ft_sim_a'])
-      ) {
-        $fotoLama[] = [
-          'ft_sim_a',
-          $profil['ft_sim_a']
-        ];
+      if ($uploadSim['filename'] !== null && !empty($profil['ft_sim_a'])) {
+        $fotoLama[] = ['ft_sim_a', $profil['ft_sim_a']];
       }
 
       $this->hapusFotoPenyewa($fotoLama);
 
-      $_SESSION['flash_profil_penyewa'] =
-        'Profil berhasil diperbarui.';
+      $_SESSION['flash_profil_penyewa'] = 'Profil berhasil diperbarui.';
 
       header('Location: ' . site_url('penyewa/profil'));
       exit;
@@ -259,6 +232,54 @@ class Penyewa_controller extends Controller
         $old,
         'Profil belum berhasil diperbarui. Silakan coba kembali.'
       );
+    }
+  }
+
+  /**
+   * P13 D.2
+   * Menampilkan riwayat transaksi penyewa.
+   */
+  public function riwayatTransaksi(): void
+  {
+    if (empty($_SESSION['penyewa_user_plg'])) {
+      $_SESSION['flash_penyewa_nav'] = [
+        'type' => 'info',
+        'message' => 'Silakan login terlebih dahulu untuk melihat riwayat transaksi.'
+      ];
+
+      header('Location: ' . site_url('auth/login-penyewa'));
+      exit;
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+      http_response_code(405);
+      header('Allow: GET');
+      exit('Method Not Allowed');
+    }
+
+    $userPlg = trim((string) $_SESSION['penyewa_user_plg']);
+
+    try {
+      $riwayat = $this->transaksiModel->getRiwayatTransaksi($userPlg);
+
+      $flash = $_SESSION['flash_riwayat_transaksi'] ?? null;
+      unset($_SESSION['flash_riwayat_transaksi']);
+
+      $this->view('penyewa/riwayat_transaksi', [
+        'riwayat' => $riwayat,
+        'flash' => $flash,
+        'jumlahKeranjang' => $this->jumlahKeranjangAktif()
+      ]);
+
+      return;
+    } catch (Throwable $e) {
+      error_log(
+        'Pengambilan riwayat transaksi penyewa gagal: '
+        . $e->getMessage()
+      );
+
+      http_response_code(500);
+      exit('Riwayat transaksi belum dapat ditampilkan. Silakan coba kembali.');
     }
   }
 
@@ -343,8 +364,7 @@ class Penyewa_controller extends Controller
 
     if (
       !isset($_FILES[$field]) ||
-      ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE)
-      === UPLOAD_ERR_NO_FILE
+      ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE
     ) {
       return [
         'success' => true,
@@ -431,10 +451,7 @@ class Penyewa_controller extends Controller
       ];
     }
 
-    if (!move_uploaded_file(
-      $file['tmp_name'],
-      $uploadDir . $filename
-    )) {
+    if (!move_uploaded_file($file['tmp_name'], $uploadDir . $filename)) {
       return [
         'success' => false,
         'filename' => null,
@@ -458,7 +475,6 @@ class Penyewa_controller extends Controller
       if (is_array($item)) {
         [$field, $filename] = $item;
       } else {
-        // File baru yang diunggah pada request ini.
         $filename = $item;
         $field = is_string($filename)
           ? (str_starts_with($filename, 'ft_ktp_') ? 'ft_ktp' : 'ft_sim_a')
@@ -472,7 +488,6 @@ class Penyewa_controller extends Controller
         continue;
       }
 
-      // Nama file baru dan pola file lama yang telah ada di data.
       $pattern = '/^' . preg_quote($field, '/') .
         '_\d{10,14}_[a-f0-9]{12,16}\.(jpg|jpeg|png|webp)$/';
 
