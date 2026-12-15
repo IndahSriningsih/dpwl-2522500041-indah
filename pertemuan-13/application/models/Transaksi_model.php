@@ -1,4 +1,4 @@
-<?php
+ <?php
 
 class Transaksi_model
 {
@@ -1164,4 +1164,209 @@ class Transaksi_model
       ? null
       : (string) $hasil['kode_sewa'];
   }
+
+
+  /**
+   * Mengambil riwayat transaksi milik penyewa untuk halaman P13.
+   *
+   * Data kendaraan, pembayaran, pengembalian, dan denda dikelompokkan
+   * berdasarkan kode_sewa agar mudah ditampilkan pada view.
+   *
+   * @return array<int, array<string, mixed>>
+   */
+  public function getRiwayatTransaksi(string $userPlg): array
+  {
+    $userPlg = trim($userPlg);
+
+    if ($userPlg === '') {
+      return [];
+    }
+
+    // Ambil seluruh transaksi penyewa, kecuali keranjang yang belum checkout.
+    $stmt = $this->db->prepare(
+      "SELECT
+         s.kode_sewa,
+         s.tgl_mulai,
+         s.tgl_selesai,
+         s.wkt_ambil,
+         s.status_sewa,
+         s.user_plg
+       FROM t_sewa s
+       WHERE s.user_plg = ?
+         AND s.status_sewa <> 'keranjang'
+       ORDER BY s.tgl_mulai DESC, s.kode_sewa DESC"
+    );
+
+    if (!$stmt) {
+      throw new RuntimeException(
+        'Pengambilan riwayat transaksi gagal disiapkan.'
+      );
+    }
+
+    $stmt->bind_param('s', $userPlg);
+
+    if (!$stmt->execute()) {
+      $stmt->close();
+      throw new RuntimeException(
+        'Pengambilan riwayat transaksi gagal dijalankan.'
+      );
+    }
+
+    $daftarTransaksi = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+
+    if (count($daftarTransaksi) === 0) {
+      return [];
+    }
+
+    // Siapkan indeks berdasarkan kode transaksi.
+    $transaksi = [];
+
+    foreach ($daftarTransaksi as $baris) {
+      $kodeSewa = (string) $baris['kode_sewa'];
+
+      $transaksi[$kodeSewa] = $baris;
+      $transaksi[$kodeSewa]['kendaraan'] = [];
+      $transaksi[$kodeSewa]['pembayaran'] = [];
+      $transaksi[$kodeSewa]['pengembalian'] = [];
+      $transaksi[$kodeSewa]['denda'] = [];
+      $transaksi[$kodeSewa]['total_sewa'] = 0;
+    }
+
+    /**
+     * Menjalankan query tambahan yang selalu dibatasi berdasarkan pemilik
+     * transaksi. Parameter user_plg tetap dikirim melalui prepared statement.
+     */
+    $ambilData = function (string $sql) use ($userPlg): array {
+      $stmt = $this->db->prepare($sql);
+
+      if (!$stmt) {
+        throw new RuntimeException(
+          'Query detail riwayat transaksi gagal disiapkan.'
+        );
+      }
+
+      $stmt->bind_param('s', $userPlg);
+
+      if (!$stmt->execute()) {
+        $stmt->close();
+        throw new RuntimeException(
+          'Query detail riwayat transaksi gagal dijalankan.'
+        );
+      }
+
+      $hasil = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+      $stmt->close();
+
+      return $hasil;
+    };
+
+    // 1. Detail kendaraan yang pernah disewa.
+    $daftarKendaraan = $ambilData(
+      "SELECT
+         s.kode_sewa,
+         p.no_plat,
+         p.hrg_sewa,
+         p.n_hari,
+         m.nm_mobil,
+         m.ft_depan
+       FROM t_sewa s
+       INNER JOIN t_pilih p ON p.kode_sewa = s.kode_sewa
+       INNER JOIN t_mobil m ON m.no_plat = p.no_plat
+       WHERE s.user_plg = ?
+         AND s.status_sewa <> 'keranjang'
+       ORDER BY s.kode_sewa DESC, m.nm_mobil ASC"
+    );
+
+    foreach ($daftarKendaraan as $item) {
+      $kodeSewa = (string) $item['kode_sewa'];
+
+      if (!isset($transaksi[$kodeSewa])) {
+        continue;
+      }
+
+      $transaksi[$kodeSewa]['kendaraan'][] = $item;
+      $transaksi[$kodeSewa]['total_sewa'] +=
+        (int) $item['hrg_sewa'] * (int) $item['n_hari'];
+    }
+
+    // 2. Riwayat pembayaran, termasuk DP dan pelunasan.
+    $daftarPembayaran = $ambilData(
+      "SELECT
+         s.kode_sewa,
+         b.kode_bayar,
+         b.tgl_wkt_byr,
+         b.mtode_byr,
+         b.jns_byr,
+         b.nominal,
+         b.sttus_byr,
+         b.tgl_wkt_ver
+       FROM t_sewa s
+       INNER JOIN t_bayar b ON b.kode_sewa = s.kode_sewa
+       WHERE s.user_plg = ?
+         AND s.status_sewa <> 'keranjang'
+       ORDER BY s.kode_sewa DESC, b.tgl_wkt_byr ASC"
+    );
+
+    foreach ($daftarPembayaran as $item) {
+      $kodeSewa = (string) $item['kode_sewa'];
+
+      if (isset($transaksi[$kodeSewa])) {
+        $transaksi[$kodeSewa]['pembayaran'][] = $item;
+      }
+    }
+
+    // 3. Riwayat pengembalian yang terhubung dengan pembayaran transaksi.
+    $daftarPengembalian = $ambilData(
+      "SELECT
+         s.kode_sewa,
+         k.kode_kembali,
+         k.tgl_wkt_blk,
+         k.stts_blk,
+         k.kode_bayar
+       FROM t_sewa s
+       INNER JOIN t_bayar b ON b.kode_sewa = s.kode_sewa
+       INNER JOIN t_kembali k ON k.kode_bayar = b.kode_bayar
+       WHERE s.user_plg = ?
+         AND s.status_sewa <> 'keranjang'
+       ORDER BY s.kode_sewa DESC, k.tgl_wkt_blk DESC"
+    );
+
+    foreach ($daftarPengembalian as $item) {
+      $kodeSewa = (string) $item['kode_sewa'];
+
+      if (isset($transaksi[$kodeSewa])) {
+        $transaksi[$kodeSewa]['pengembalian'][] = $item;
+      }
+    }
+
+    // 4. Riwayat denda. Total dihitung, bukan disimpan di tabel.
+    $daftarDenda = $ambilData(
+      "SELECT
+         s.kode_sewa,
+         k.kode_kembali,
+         d.kode_denda,
+         d.telat_jam,
+         d.tarif_per_jam,
+         (d.telat_jam * d.tarif_per_jam) AS total_denda
+       FROM t_sewa s
+       INNER JOIN t_bayar b ON b.kode_sewa = s.kode_sewa
+       INNER JOIN t_kembali k ON k.kode_bayar = b.kode_bayar
+       INNER JOIN t_denda d ON d.kode_kembali = k.kode_kembali
+       WHERE s.user_plg = ?
+         AND s.status_sewa <> 'keranjang'
+       ORDER BY s.kode_sewa DESC, d.kode_denda DESC"
+    );
+
+    foreach ($daftarDenda as $item) {
+      $kodeSewa = (string) $item['kode_sewa'];
+
+      if (isset($transaksi[$kodeSewa])) {
+        $transaksi[$kodeSewa]['denda'][] = $item;
+      }
+    }
+
+    return array_values($transaksi);
+  }
+
 }
