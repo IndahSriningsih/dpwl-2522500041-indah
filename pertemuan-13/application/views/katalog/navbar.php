@@ -82,14 +82,14 @@ $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
           <?php if ($isPenyewaLogin): ?>
             <li class="nav-item">
               <a class="nav-link" href="<?= $e(site_url('pembayaran')) ?>">
-                Pembayaran Saya
+                Pembayaran 
               </a>
             </li>
             <li class="nav-item">
-<a class="nav-link" href="<?= $e(site_url('penyewa/riwayat-transaksi')) ?>">
-Riwayat
-</a>
-</li>
+              <a class="nav-link" href="<?= $e(site_url('penyewa/riwayat-transaksi')) ?>">
+                Riwayat
+              </a>
+            </li>
           <?php endif; ?>
 
           <?php if (!$isPenyewaLogin): ?>
