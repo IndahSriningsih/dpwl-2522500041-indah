@@ -5,19 +5,15 @@
 // P7 langsung menjadi ini, karena base url adalah localhost/dpwl-nim/
 //  href="http://localhost/dpwl-0344300002/../template/AdminLTE-2.4.18/bower_components/bootstrap/dist/css/bootstrap.min.css">
 $adminlte_url = 'http://localhost/template/AdminLTE-2.4.18/';
-
 ?>
-
 <!DOCTYPE html>
 <html>
-
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>AdminLTE 2 | Starter</title>
   <!-- Tell the browser to be responsive to screen width -->
   <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-
   <link rel="stylesheet"
     href="<?= htmlspecialchars(
             $adminlte_url . 'bower_components/bootstrap/dist/css/bootstrap.min.css',
@@ -66,7 +62,6 @@ $adminlte_url = 'http://localhost/template/AdminLTE-2.4.18/';
             ENT_QUOTES,
             'UTF-8'
           ) ?>">
-
 
   <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
   <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
@@ -142,7 +137,6 @@ $adminlte_url = 'http://localhost/template/AdminLTE-2.4.18/';
               </ul>
             </li>
             <!-- /.messages-menu -->
-
             <!-- Notifications Menu -->
             <li class="dropdown notifications-menu">
               <!-- Menu toggle button -->
@@ -216,7 +210,6 @@ $adminlte_url = 'http://localhost/template/AdminLTE-2.4.18/';
                 <!-- The user image in the menu -->
                 <li class="user-header">
                   <img src="<?= $adminlte_url . 'dist/img/user2-160x160.jpg' ?>" class="img-circle" alt="User Image">
-
                   <p>
                     <?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?> - Web Developer
                     <small>Member since Nov. 2012</small>
