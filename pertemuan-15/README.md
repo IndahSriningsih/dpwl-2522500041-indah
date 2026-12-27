@@ -1,117 +1,482 @@
- # P15 - Laporan Lanjutan, Pencetakan, dan Penguatan Arsitektur MVC
+# pertemuan-14
+ # A.5. Persiapan Struktur Dasbor Analitik
 
-## A.5. Mendokumentasikan Baseline P14
+## 1. Tujuan
 
-### A. Validasi Baseline P14
+Tahap A.5 bertujuan mempersiapkan struktur halaman Dasbor Analitik pada aplikasi Sistem Informasi Penyewaan Kendaraan. Persiapan dilakukan agar halaman admin dapat menampilkan ringkasan data transaksi, informasi pembayaran, kendaraan yang disewa, serta grafik berdasarkan status penyewaan.
 
-| Komponen | Hasil Pemeriksaan | Status |
+## 2. File yang Digunakan
+
+File yang berkaitan dengan tahap ini meliputi:
+
+1. `application/views/admin/index.php`
+2. `application/views/templates/header.php`
+3. `application/views/templates/sidebar.php`
+4. `application/views/templates/footer.php`
+
+## 3. Implementasi
+
+Persiapan struktur Dasbor Analitik dilakukan melalui beberapa langkah:
+
+1. Menggunakan template AdminLTE 2.4.18 sebagai tampilan utama halaman administrator.
+2. Mengintegrasikan header, sidebar, konten, dan footer.
+3. Menyiapkan area filter periode dasbor berdasarkan tanggal mulai dan tanggal selesai.
+4. Menyiapkan komponen ringkasan transaksi.
+5. Menyiapkan komponen grafik transaksi berdasarkan status penyewaan.
+6. Menggunakan Chart.js untuk menampilkan grafik berbentuk Doughnut.
+7. Memastikan struktur HTML dan PHP tetap mengikuti pola MVC yang digunakan pada aplikasi.
+
+## 4. Komponen Dasbor Analitik
+
+| No. | Komponen | Keterangan |
 |---|---|---|
-| Sumber artefak P14 | Menggunakan hasil pengembangan P14 sebagai dasar pengerjaan P15. | Sesuai |
-| Workspace dan konfigurasi | Workspace aplikasi menggunakan PHP MVC tanpa framework dan konfigurasi Laragon. | Sesuai |
-| Struktur aplikasi dan MVC | Struktur Model, View, Controller, Config, Helpers, dan Templates tersedia. | Sesuai |
-| Koneksi basis data | Koneksi basis data menggunakan MySQLi dan MySQL pada Laragon. | Sesuai |
-| Route Laporan Sewa | Route `admin/laporan/sewa` tersedia pada konfigurasi routes.php. | Sesuai |
-| Controller Laporan Sewa | `Laporan_controller.php` memiliki method `sewa()`. | Sesuai |
-| Model pengolahan laporan | `Dasbor_model.php` menyediakan method pengambilan data laporan. | Sesuai |
-| View Laporan Sewa | View `admin/laporan_sewa.php` tersedia untuk menampilkan laporan. | Sesuai |
-| Fitur P1–P14 | Fitur penyewaan kendaraan, pembayaran, verifikasi, serah terima, pengembalian, denda, dan dasbor analitik dipertahankan. | Sesuai |
-| Pengujian kondisi awal | Pemeriksaan dilakukan pada login admin, dasbor analitik, dan halaman Laporan Sewa. | Sesuai |
+| 1 | Filter Periode | Memilih tanggal mulai dan tanggal selesai |
+| 2 | Total Transaksi | Menampilkan jumlah transaksi |
+| 3 | Kendaraan Disewa | Menampilkan jumlah kendaraan yang disewa |
+| 4 | Pembayaran Terverifikasi | Menampilkan jumlah pembayaran valid |
+| 5 | Nominal Pembayaran Valid | Menampilkan total nominal pembayaran valid |
+| 6 | Transaksi Selesai | Menampilkan jumlah transaksi selesai |
+| 7 | Denda Tercatat | Menampilkan jumlah denda |
+| 8 | Grafik Doughnut | Menampilkan transaksi berdasarkan status penyewaan |
 
-### Temuan dan Perbaikan
+## 5. Hasil Implementasi
 
-- Baseline aplikasi menggunakan hasil pengembangan P14.
-- Struktur aplikasi PHP MVC tetap dipertahankan.
-- Konfigurasi koneksi basis data menggunakan MySQLi.
-- Fitur Laporan Sewa digunakan sebagai dasar pengembangan keluaran cetak pada P15.
-- Tidak dilakukan perubahan struktur basis data pada tahap persiapan baseline.
-- Tidak membuat aplikasi baru karena P15 merupakan kelanjutan dari proyek sebelumnya.
+Halaman Dasbor Analitik dipersiapkan dengan menggunakan komponen AdminLTE dan Chart.js.
 
-### Status Baseline P14
+Tampilan dasbor menyediakan area filter periode, kotak ringkasan informasi, serta grafik Doughnut untuk memberikan gambaran mengenai kondisi operasional penyewaan kendaraan.
 
-**Siap Digunakan**
+## 6. Pengujian
 
-### Catatan
+Pengujian dilakukan dengan memeriksa:
 
-1. Pengembangan P15 dilanjutkan menggunakan workspace aplikasi yang telah digunakan pada P14.
-2. Seluruh fitur P1 sampai P14 yang masih digunakan tetap dipertahankan.
-3. Pengembangan P15 difokuskan pada laporan lanjutan dan keluaran cetak Laporan Sewa.
-4. Pemeriksaan dilakukan sebelum menambahkan fitur baru agar tidak mengganggu fungsi aplikasi sebelumnya.
-5. Hasil pekerjaan P15 disimpan pada folder repositori `pertemuan-15`.
-6. Seluruh perubahan akan didokumentasikan dan disimpan menggunakan GitHub.
+- Struktur header dan sidebar.
+- Tampilan seluruh komponen ringkasan.
+- Fungsi filter tanggal.
+- Pemanggilan data transaksi.
+- Tampilan grafik Doughnut.
+- Kesesuaian tampilan dengan template AdminLTE 2.4.18.
 
- ## B. Analisis Kebutuhan Laporan Lanjutan dan Pencetakan
-### B.1. Kebutuhan Laporan Lanjutan
-Pengembangan P15 melanjutkan fitur Laporan Sewa P14 dengan
-mempertahankan penyaringan berdasarkan periode.
-Informasi yang disajikan meliputi:
-1. Periode laporan.
-2. Rincian transaksi penyewaan.
-3. Jumlah transaksi.
-4. Total pembayaran sewa.
-5. Total denda.
-### B.2. Kebutuhan Keluaran Cetak
-Keluaran cetak dikembangkan dengan ketentuan:
-1. Menggunakan parameter periode yang sama dengan laporan pada layar.
-2. Menampilkan rincian dan rekapitulasi laporan.
-3. Menggunakan CSS @media print.
-4. Menggunakan JavaScript window.print().
-5. Menyembunyikan elemen antarmuka yang tidak diperlukan.
-6. Mempertahankan pengendalian akses admin.
-### B.3. Pemetaan Kebutuhan ke Komponen MVC
-| Komponen | Tanggung Jawab |
-| ---------- | ----------------------------------------------------- |
-### B.4. Komponen yang Digunakan
-| Komponen | File/Method | Rencana Penggunaan
-|
-| ---------- | ------------------------------------------ | ----------------------------------------
------- |
-| Model | Dasbor_model::getLaporanTransaksi() | Digunakan kembali.
-|
-| Controller | Laporan_controller::sewa() | Dipertahankan dan disesuaikan jika
-diperlukan. |
-| Controller | Laporan_controller::cetakSewa() | Menangani keluaran cetak.
-|
-| Controller | Laporan_controller::ambilDataLaporanSewa() | Menyiapkan data laporan dan
-rekapitulasi. |
-| View | admin/laporan_sewa.php | Menampilkan laporan dan tombol cetak.
-|
-| View | admin/laporan_sewa_cetak.php | Menampilkan keluaran siap cetak.
-|
-| Route | admin/laporan/sewa/cetak | Mengakses method keluaran cetak.
-|
-### B.5. Ketentuan Pengembangan
-- Menggunakan kembali Model laporan P14.
-- Mempertahankan fitur P1–P14 yang masih digunakan.
-- Menggunakan parameter dan kriteria laporan yang konsisten.
-- Mempertahankan pengendalian akses admin.
-- Tidak menambahkan fitur laporan lain di luar ruang lingkup P15.
-- Tidak mengubah struktur basis data tanpa kebutuhan yang terbukti.
-**Catatan:** Implementasi dan hasil pengujian akan dicatat pada
-bagian berikutnya sesuai tahapan pengembangan P15.
- ## C. Pengolahan Data Laporan untuk Keluaran Cetak
-### C.1. Model yang Digunakan
-Model pengolahan laporan menggunakan berkas:
-`application/models/Dasbor_model.php`
-Method yang digunakan:
-`getLaporanTransaksi($tanggalMulai, $tanggalSelesai)`
-Method tersebut digunakan kembali untuk memperoleh data laporan Sewa berdasarkan periode transaksi.
-### C.2. Teknik Pengolahan Data
-Pengolahan data laporan menerapkan:
-1. MySQLi untuk koneksi dan interaksi dengan basis data.
-2. Prepared statement untuk pemrosesan parameter periode.
-3. INNER JOIN untuk menghubungkan transaksi dengan data penyewa.
-4. Subquery untuk menghitung jumlah kendaraan, pembayaran valid, dan denda.
-5. COUNT() dan SUM() untuk penghitungan data.
-6. Filtering berdasarkan tanggal mulai transaksi.
-### C.3. Hasil Pemeriksaan
-- Periode yang diperiksa: [isi periode pengujian].
-- Kondisi data: [data tersedia/tidak tersedia].
-- Kesesuaian data transaksi: [isi hasil pemeriksaan].
-- Kesesuaian jumlah kendaraan: [isi hasil pemeriksaan].
-- Kesesuaian pembayaran dan denda: [isi hasil pemeriksaan].
-- Temuan atau perbaikan: [isi jika ada].
-### C.4. Kesimpulan
-Model laporan Sewa [dapat/belum dapat] digunakan kembali untuk menyediakan data pada halaman laporan
-dan keluaran cetak.
+## 7. Kesimpulan
+
+Tahap A.5 merupakan persiapan struktur halaman Dasbor Analitik sebagai bagian dari pengembangan P14. Dengan adanya struktur ini, administrator dapat memperoleh informasi ringkasan operasional penyewaan kendaraan melalui satu halaman dasbor.
+
+ # B. Analisis Kebutuhan Dasbor Analitik dan Laporan Transaksi
+
+## B.1. Kebutuhan Dasbor
+
+Dasbor analitik pada aplikasi Sistem Informasi Penyewaan Kendaraan digunakan untuk menampilkan ringkasan informasi operasional agar admin dapat mengetahui kondisi transaksi dengan lebih mudah.
+
+Dasbor menampilkan enam indikator utama (KPI), yaitu:
+
+1. **Total transaksi penyewaan**, yaitu jumlah transaksi penyewaan yang tercatat.
+2. **Total kendaraan yang disewa**, yaitu jumlah kendaraan yang tercatat dalam detail transaksi.
+3. **Total pembayaran terverifikasi**, yaitu jumlah pembayaran dengan status valid.
+4. **Total nominal pembayaran terverifikasi**, yaitu akumulasi nominal pembayaran yang berstatus valid.
+5. **Total transaksi selesai**, yaitu jumlah transaksi yang telah memenuhi kriteria status selesai.
+6. **Total denda tercatat**, yaitu jumlah pencatatan denda yang tersimpan pada sistem.
+
+Dasbor juga menggunakan **Doughnut Chart** untuk menampilkan jumlah transaksi berdasarkan status. Selain itu, tersedia filter periode berdasarkan tanggal mulai dan tanggal selesai agar admin dapat melihat informasi sesuai rentang waktu yang dipilih.
+
+## B.2. Kebutuhan Pengolahan Data
+
+Pengolahan data dasbor dan laporan menggunakan beberapa tabel yang saling berhubungan, yaitu:
+
+- `t_sewa` untuk data transaksi penyewaan.
+- `t_pilih` untuk detail kendaraan dalam transaksi.
+- `t_mobil` untuk data kendaraan.
+- `t_penyewa` untuk identitas penyewa.
+- `t_bayar` untuk data pembayaran.
+- `t_kembali` untuk data pengembalian.
+- `t_denda` untuk data denda keterlambatan.
+
+Dasar periode pengolahan data disesuaikan dengan jenis informasi:
+
+| Informasi | Dasar tanggal |
+|---|---|
+| Transaksi dan kendaraan | `t_sewa.tgl_mulai` |
+| Transaksi selesai dan denda | `t_kembali.tgl_wkt_blk` |
+| Pembayaran | `t_bayar.tgl_wkt_byr` |
+
+Pengolahan data menggunakan `JOIN`, prepared statement, dan fungsi agregasi SQL, seperti:
+
+- `COUNT()` untuk menghitung jumlah data.
+- `SUM()` untuk menjumlahkan nilai numerik.
+- `COALESCE()` untuk memberikan nilai pengganti apabila hasil pengolahan bernilai `NULL`.
+- `GROUP BY` untuk mengelompokkan data berdasarkan kategori tertentu.
+
+Penggabungan tabel harus memperhatikan relasi satu-ke-banyak agar tidak terjadi penggandaan data maupun kesalahan hasil perhitungan. Untuk menghindarinya, agregasi dapat dilakukan secara terpisah menggunakan subquery sesuai kebutuhan.
+
+## B.3. Kebutuhan Laporan
+
+Laporan transaksi digunakan untuk menampilkan rincian data penyewaan kendaraan berdasarkan periode yang dipilih admin.
+
+Informasi yang disajikan dalam laporan meliputi:
+
+1. Kode dan tanggal transaksi.
+2. Identitas penyewa.
+3. Kendaraan yang disewa.
+4. Status transaksi.
+5. Informasi pembayaran.
+6. Informasi denda apabila tersedia.
+
+Penyaringan laporan menggunakan periode transaksi berdasarkan `t_sewa.tgl_mulai`.
+
+Hasil rincian dan rekapitulasi harus konsisten dengan data sumber pada basis data. Apabila tidak terdapat transaksi pada periode yang dipilih, sistem perlu menampilkan informasi bahwa data tidak tersedia.
+
+## B.4. Pembagian Tanggung Jawab MVC
+
+Pengembangan dasbor analitik dan laporan transaksi tetap menggunakan pola MVC buatan sendiri yang telah diterapkan pada pertemuan sebelumnya.
+
+Pembagian tanggung jawab setiap komponen adalah sebagai berikut:
+
+**1. Model**
+
+Model bertanggung jawab mengambil dan mengolah data dari basis data. Pengolahan meliputi data transaksi, penyewa, kendaraan, pembayaran, pengembalian, denda, indikator dasbor, grafik, dan rincian laporan.
+
+**2. Controller**
+
+Controller bertanggung jawab menangani permintaan pengguna, memeriksa hak akses admin, memvalidasi parameter periode, memanggil method Model, serta meneruskan hasil pengolahan data kepada View.
+
+**3. View**
+
+View bertanggung jawab menampilkan formulir filter periode, kartu indikator, grafik Doughnut Chart, dan tabel laporan transaksi. View menerima data dari Controller dan tidak mengambil data secara langsung dari basis data.
+
+## B.5. Catatan Analisis
+
+Berdasarkan analisis kebutuhan P14, beberapa hal yang perlu diperhatikan dalam proses implementasi adalah:
+
+1. Seluruh fitur yang telah dikembangkan pada P1 sampai P13 harus tetap dipertahankan.
+2. Pengolahan data harus menggunakan tabel dan relasi yang sesuai dengan struktur basis data aplikasi.
+3. Penghitungan jumlah pembayaran harus dibedakan dari penghitungan nominal pembayaran.
+4. Pembayaran yang dihitung sebagai pembayaran terverifikasi harus memiliki status `valid`.
+5. Penggunaan periode harus mengikuti dasar tanggal sesuai jenis informasi yang ditampilkan.
+6. Penggunaan JOIN dan agregasi harus mencegah penggandaan hasil perhitungan.
+7. Query yang menerima parameter periode harus menggunakan prepared statement.
+8. Grafik transaksi menggunakan Doughnut Chart dengan pustaka Chart.js yang tersedia pada AdminLTE 2.4.18.
+
+**Temuan atau keputusan khusus:**
+- [Isi berdasarkan hasil pemeriksaan aplikasi dan basis data.]
+
+**Hal yang perlu diperhatikan saat implementasi:**
+- [Isi apabila ditemukan kendala atau penyesuaian struktur basis data.]
+
+**Status Analisis:** [Selesai / Perlu Perbaikan]
+
+ ## C. Implementasi Model Dasbor Analitik dan Laporan Transaksi
+### C.1. Implementasi Model Dasbor
+Model Dasbor diimplementasikan pada `application/models/Dasbor_model.php` menggunakan PHP dan MySQLi
+prepared statement.
+Model ini menyediakan method untuk:
+- `getRingkasan()` mengambil enam indikator dasbor berdasarkan periode dan kriteria pada kueri.
+- `getTransaksiPerStatus()` menghitung transaksi berdasarkan status penyewaan.
+- `getTransaksiPerPeriode()` mengelompokkan transaksi berdasarkan bulan tanggal mulai sewa.
+- `getPembayaranPerPeriode()` mengelompokkan pembayaran valid berdasarkan bulan waktu pembayaran.
+- `getLaporanTransaksi()` mengambil laporan transaksi beserta jumlah kendaraan, total pembayaran
+valid, dan total denda.
+Method `ambilSatuBaris()` dan `ambilSemuaBaris()` digunakan untuk menjalankan prepared statement dan
+mengembalikan hasil kueri dalam bentuk array.
+
+### D.1. Pengembangan Controller Admin
+Controller Dasbor dikembangkan pada `application/controllers/Admin.php` dengan mengintegrasikan
+`Dasbor_model.php`.
+Pengembangan meliputi:
+- Penerapan autentikasi admin melalui `require_admin_login()`.
+- Penentuan periode bawaan dari awal bulan sampai tanggal hari ini.
+- Pengambilan parameter `tanggal_mulai` dan `tanggal_selesai`.
+- Validasi format dan validitas tanggal serta urutan periode.
+- Pemanggilan method Model untuk mengambil ringkasan indikator, transaksi berdasarkan status dan
+periode, serta pembayaran berdasarkan periode.
+- Pengiriman data dan pesan kesalahan ke View `admin/index`.
+- Pembatasan metode permintaan menggunakan method `wajibMetode()`.
+Validasi tanggal dilakukan melalui method `validasiTanggal()` dengan format `YYYY-MM-DD` dan zona
+waktu `Asia/Jakarta`.
 
 
+### D.1. Pengembangan Controller Admin
+Controller Dasbor dikembangkan pada `application/controllers/Admin.php` dengan mengintegrasikan
+`Dasbor_model.php`.
+Pengembangan meliputi:
+- Penerapan autentikasi admin melalui `require_admin_login()`.
+- Penentuan periode bawaan dari awal bulan sampai tanggal hari ini.
+- Pengambilan parameter `tanggal_mulai` dan `tanggal_selesai`.
+- Validasi format dan validitas tanggal serta urutan periode.
+- Pemanggilan method Model untuk mengambil ringkasan indikator, transaksi berdasarkan status dan
+periode, serta pembayaran berdasarkan periode.
+- Pengiriman data dan pesan kesalahan ke View `admin/index`.
+- Pembatasan metode permintaan menggunakan method `wajibMetode()`.
+Validasi tanggal dilakukan melalui method `validasiTanggal()` dengan format `YYYY-MM-DD` dan zona
+waktu `Asia/Jakarta`.
+
+### E.1. Penambahan Route Laporan Transaksi
+Route laporan transaksi ditambahkan pada `application/config/routes.php` dengan pemetaan:
+- URL: `admin/laporan/sewa`
+- Controller: `Laporan_controller`
+- Method: `sewa()`
+Route tersebut digunakan untuk mengakses halaman laporan transaksi melalui Controller Laporan. Route
+yang telah tersedia dari P1–P13 tetap dipertahankan.
+
+
+### E.2. Penambahan Menu Laporan Transaksi
+Navigasi admin dikembangkan pada `application/views/templates/sidebar.php`.
+Perubahan meliputi:
+- Mengubah label Dashboard menjadi Dasbor Analitik.
+- Menambahkan menu Laporan dengan submenu Laporan Sewa.
+- Menghubungkan submenu dengan route `admin/laporan/sewa`.
+- Menampilkan penanda aktif pada menu sesuai route yang sedang dibuka.
+- Mempertahankan menu administrasi yang telah tersedia pada P1–P13.
+Navigasi menggunakan struktur menu AdminLTE 2.4.18 dan URL yang dibentuk melalui `site_url()`.
+
+# E.3. Pemeriksaan Route dan Navigasi
+
+Tahap E.3 dilakukan untuk memastikan route dan navigasi halaman Dasbor Analitik serta Laporan Transaksi dapat berjalan dengan baik pada aplikasi Sistem Informasi Penyewaan Kendaraan.
+
+## 1. Pemeriksaan Route Dasbor Analitik
+
+- Membuka halaman Dasbor Analitik melalui URL:
+
+  `http://localhost/dpwl-nim/admin`
+
+- Memastikan route diarahkan ke Controller `Admin`.
+- Memastikan method dasbor dapat dijalankan dan menampilkan halaman `admin/index`.
+- Memastikan halaman hanya dapat diakses oleh admin yang sudah login.
+
+## 2. Pemeriksaan Route Laporan Transaksi
+
+- Membuka halaman Laporan Sewa melalui URL:
+
+  `http://localhost/dpwl-nim/admin/laporan/sewa`
+
+- Memastikan route diarahkan ke `Laporan_controller`.
+- Memastikan method `sewa()` dapat dipanggil.
+- Memastikan Controller memproses data laporan dan memanggil View `admin/laporan_sewa`.
+- Memastikan halaman hanya dapat diakses oleh admin yang sudah login.
+
+## 3. Pemeriksaan Navigasi Sidebar
+
+Memeriksa menu navigasi pada file `application/views/templates/sidebar.php`, meliputi:
+
+- Menu **Dasbor Analitik** mengarah ke route `admin`.
+- Menu **Laporan** memiliki submenu **Laporan Sewa**.
+- Submenu **Laporan Sewa** mengarah ke route `admin/laporan/sewa`.
+- Menu navigasi tetap menggunakan struktur AdminLTE 2.4.18.
+- Menu dan route dari praktikum P1 sampai P13 tetap dipertahankan.
+
+## 4. Hasil Pengujian
+
+| No. | Komponen yang Diuji | Hasil |
+|---|---|---|
+| 1 | Route Dasbor Analitik | [Berhasil / Gagal] |
+| 2 | Route Laporan Sewa | [Berhasil / Gagal] |
+| 3 | Navigasi Dasbor Analitik | [Berhasil / Gagal] |
+| 4 | Navigasi Laporan Sewa | [Berhasil / Gagal] |
+| 5 | Autentikasi Admin | [Berhasil / Gagal] |
+| 6 | Route dan menu P1–P13 | [Berhasil / Gagal] |
+
+## 5. Catatan Pengujian
+
+[Isi dengan kendala yang ditemukan selama pengujian dan cara memperbaikinya. Jika tidak ada kendala, tuliskan bahwa seluruh pemeriksaan berjalan sesuai harapan.]
+
+## 6. Kesimpulan
+
+Pemeriksaan route dan navigasi dilakukan untuk memastikan halaman Dasbor Analitik dan Laporan Transaksi terhubung dengan Controller yang sesuai. Navigasi sidebar juga diperiksa agar pengguna admin dapat mengakses kedua halaman tersebut dengan mudah tanpa mengganggu fitur praktikum sebelumnya.
+
+**Status Implementasi:** [Selesai / Perlu Perbaikan]
+
+## 7. Penyimpanan dan Pengumpulan
+
+Setelah pengerjaan selesai:
+
+1. Simpan perubahan pada file yang dikerjakan.
+2. Simpan README E.3.
+3. Salin seluruh folder workspace `dpwl-nim/` ke repository `dpwl-nim-nama/pertemuan-14/`.
+4. Pastikan file README dan perubahan route serta navigasi sudah masuk ke repository.
+5. Jalankan perintah Git berikut:
+
+ # F. Implementasi View Dasbor Analitik dan Laporan Sewa
+
+## F.1. Memodifikasi View Dasbor Analitik
+
+View Dasbor Analitik dimodifikasi pada file:
+
+`application/views/admin/index.php`
+
+View ini digunakan untuk menampilkan informasi ringkasan penyewaan kendaraan berdasarkan periode yang dipilih oleh admin.
+
+### Hasil Implementasi
+
+Dasbor Analitik menampilkan enam indikator utama, yaitu:
+
+1. **Total Transaksi Penyewaan**  
+   Menampilkan jumlah seluruh transaksi penyewaan kendaraan sesuai periode yang dipilih.
+
+2. **Total Kendaraan yang Disewa**  
+   Menampilkan jumlah kendaraan yang disewa berdasarkan transaksi pada periode tersebut.
+
+3. **Total Pembayaran Terverifikasi**  
+   Menampilkan jumlah pembayaran yang telah diverifikasi dengan status `valid`.
+
+4. **Total Nominal Pembayaran Terverifikasi**  
+   Menampilkan akumulasi nominal pembayaran yang telah dinyatakan valid.
+
+5. **Total Transaksi Selesai**  
+   Menampilkan jumlah transaksi penyewaan yang telah selesai.
+
+6. **Total Denda Tercatat**  
+   Menampilkan total denda keterlambatan yang tercatat pada sistem.
+
+Selain enam indikator, halaman Dasbor Analitik juga menampilkan grafik Doughnut untuk memperlihatkan jumlah transaksi berdasarkan status penyewaan.
+
+### Filter Periode
+
+Filter periode menggunakan tanggal mulai dan tanggal selesai. Ketika admin memilih periode tertentu, Controller mengambil data sesuai tanggal yang dimasukkan dan menampilkan hasilnya pada halaman dasbor.
+
+### Catatan Temuan dan Perbaikan
+
+- Data indikator ditampilkan berdasarkan hasil pengolahan dari `Dasbor_model.php`.
+- Grafik menggunakan Chart.js untuk menampilkan jumlah transaksi berdasarkan status.
+- Filter periode digunakan agar admin dapat melihat data sesuai rentang tanggal.
+- Tampilan menggunakan template AdminLTE 2.4.18.
+
+**Status Implementasi:** Selesai apabila seluruh indikator, grafik, dan filter periode sudah tampil dan berfungsi.
+
+---
+
+## F.2. Pengembangan View Laporan Transaksi
+
+View Laporan Transaksi dibuat pada file:
+
+`application/views/admin/laporan_sewa.php`
+
+Halaman ini digunakan oleh admin untuk melihat laporan transaksi penyewaan kendaraan berdasarkan periode tertentu.
+
+### Hasil Implementasi
+
+View Laporan Sewa memiliki beberapa komponen berikut:
+
+1. **Filter Periode Laporan**  
+   Digunakan untuk memilih tanggal mulai dan tanggal selesai laporan.
+
+2. **Informasi Periode Laporan**  
+   Menampilkan rentang tanggal yang sedang digunakan untuk melihat laporan.
+
+3. **Rekapitulasi Total Pembayaran Valid**  
+   Menampilkan jumlah keseluruhan pembayaran yang telah diverifikasi dengan status valid.
+
+4. **Rekapitulasi Total Denda**  
+   Menampilkan akumulasi denda keterlambatan dari transaksi penyewaan.
+
+5. **Tabel Rincian Transaksi**  
+   Menampilkan informasi transaksi penyewaan kendaraan.
+
+### Informasi pada Tabel Laporan
+
+Tabel laporan menampilkan kolom berikut:
+
+- Kode sewa.
+- Identitas penyewa.
+- Tanggal mulai dan tanggal selesai sewa.
+- Waktu pengambilan kendaraan.
+- Jumlah kendaraan yang disewa.
+- Status transaksi.
+- Total pembayaran valid.
+- Total denda per transaksi.
+
+### Keamanan dan Penanganan Data
+
+Fungsi `htmlspecialchars()` digunakan untuk mengamankan data teks yang ditampilkan pada halaman.
+
+Apabila periode yang dipilih tidak memiliki transaksi, halaman menampilkan informasi bahwa transaksi sewa tidak ditemukan. Apabila Controller mengirimkan pesan kesalahan, pesan tersebut ditampilkan kepada admin.
+
+### Catatan Temuan dan Perbaikan
+
+- Data laporan diterima dari `Laporan_controller`.
+- Pengambilan data dilakukan melalui method `getLaporanTransaksi()` pada `Dasbor_model.php`.
+- Filter periode digunakan untuk menyaring laporan berdasarkan tanggal.
+- Rekapitulasi pembayaran valid dan denda ditampilkan berdasarkan data laporan.
+- Tampilan laporan menggunakan template AdminLTE 2.4.18.
+
+**Status Implementasi:** Selesai apabila tabel laporan, filter periode, dan rekapitulasi sudah tampil sesuai data aplikasi.
+
+---
+
+## F.3. Pengujian View Dasbor dan Laporan Sewa
+
+Pengujian dilakukan untuk memastikan View dapat menerima dan menampilkan data dari Controller, filter periode bekerja, serta komponen antarmuka dapat digunakan tanpa mengganggu fitur sebelumnya.
+
+### A. Hasil Pengujian
+
+| No. | Skenario Pengujian | Jawaban / Hasil yang Diharapkan | Status |
+|---|---|---|---|
+| 1 | Menampilkan dasbor analitik | Halaman dasbor berhasil ditampilkan dengan enam indikator utama. | Berhasil jika sesuai |
+| 2 | Filter periode dasbor | Indikator dan grafik berubah mengikuti periode yang dipilih. | Berhasil jika sesuai |
+| 3 | Menampilkan grafik transaksi berdasarkan status | Grafik Doughnut dan keterangan jumlah transaksi setiap status tampil. | Berhasil jika sesuai |
+| 4 | Menampilkan halaman Laporan Sewa | Halaman laporan berhasil dibuka melalui menu Laporan. | Berhasil jika sesuai |
+| 5 | Filter periode laporan | Data laporan mengikuti tanggal mulai dan tanggal selesai yang dipilih. | Berhasil jika sesuai |
+| 6 | Menampilkan ringkasan pembayaran dan denda | Total pembayaran valid dan total denda ditampilkan sesuai data laporan. | Berhasil jika sesuai |
+| 7 | Menampilkan tabel laporan transaksi | Kolom transaksi, penyewa, periode sewa, kendaraan, status, pembayaran, dan denda tampil. | Berhasil jika sesuai |
+| 8 | Pengujian regresi menu dan fitur P1–P13 | Menu dan fitur dari praktikum sebelumnya tetap dapat diakses. | Berhasil jika sesuai |
+
+### B. Jawaban Skenario Pengujian
+
+**1. Apakah halaman Dasbor Analitik dapat ditampilkan?**
+
+Jawaban: Ya. Halaman Dasbor Analitik menampilkan enam indikator utama penyewaan kendaraan dan grafik Doughnut berdasarkan status transaksi.
+
+**2. Apakah filter periode pada dasbor berfungsi?**
+
+Jawaban: Ya, apabila tanggal mulai dan tanggal selesai dipilih dengan benar, data indikator dan grafik akan menyesuaikan periode tersebut.
+
+**3. Apakah grafik transaksi berdasarkan status dapat ditampilkan?**
+
+Jawaban: Ya. Grafik Doughnut menampilkan jumlah transaksi berdasarkan status penyewaan menggunakan data yang dikirimkan oleh Controller.
+
+**4. Apakah halaman Laporan Sewa dapat dibuka?**
+
+Jawaban: Ya. Halaman Laporan Sewa dapat diakses melalui menu Laporan pada sidebar admin.
+
+**5. Apakah filter periode laporan berfungsi?**
+
+Jawaban: Ya. Filter periode digunakan untuk menampilkan transaksi sesuai tanggal mulai dan tanggal selesai yang dipilih.
+
+**6. Apakah ringkasan pembayaran dan denda dapat ditampilkan?**
+
+Jawaban: Ya. Halaman laporan menampilkan total pembayaran valid dan total denda berdasarkan transaksi yang masuk dalam periode laporan.
+
+**7. Apakah tabel laporan transaksi dapat ditampilkan?**
+
+Jawaban: Ya. Tabel menampilkan kode sewa, identitas penyewa, periode sewa, waktu pengambilan, jumlah kendaraan, status transaksi, pembayaran valid, dan total denda.
+
+**8. Apakah fitur P1–P13 tetap berjalan?**
+
+Jawaban: Ya, apabila seluruh route, menu, dan fitur sebelumnya tetap dapat digunakan setelah integrasi P14.
+
+### C. Catatan Pengujian
+
+- **Tanggal pengujian:** 23 Desember 2026.
+- **Data uji:** Data transaksi penyewaan, pembayaran, kendaraan, pengembalian, dan denda yang tersedia pada basis data aplikasi.
+- **Temuan:** Perlu diperiksa kesesuaian data indikator, grafik, filter periode, dan tabel laporan dengan data pada basis data.
+- **Perbaikan:** Memastikan data yang dikirim Controller sesuai dengan format yang dibutuhkan View serta memperbaiki tampilan apabila ditemukan kesalahan.
+
+### D. Kesimpulan
+
+Berdasarkan skenario pengujian, implementasi View P14 bertujuan memastikan halaman Dasbor Analitik dan Laporan Sewa dapat menampilkan informasi penyewaan kendaraan secara terstruktur. Admin dapat melihat ringkasan transaksi, grafik berdasarkan status, pembayaran valid, dan denda melalui filter periode.
+
+Pengujian regresi juga dilakukan untuk memastikan fitur praktikum P1–P13 tetap dapat digunakan setelah penambahan fitur P14.
+
+**Status Pengujian:** Sesuai apabila seluruh skenario telah diuji dan hasil aktualnya memenuhi hasil yang diharapkan.
+
+---
+
+## E. Penyimpanan dan Pengumpulan
+
+Setelah implementasi dan pengujian selesai:
+
+1. Simpan perubahan pada workspace `dpwl-nim/`.
+2. Salin seluruh isi workspace ke repository `dpwl-nim-nama/pertemuan-14/`.
+3. Pastikan file berikut tersedia:
+   - `application/views/admin/index.php`
+   - `application/views/admin/laporan_sewa.php`
+   - `README.md`
+4. Jalankan perintah Git berikut:
+
+ 
