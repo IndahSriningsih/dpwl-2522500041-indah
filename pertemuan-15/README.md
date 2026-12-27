@@ -480,4 +480,136 @@ Setelah implementasi dan pengujian selesai:
 4. Jalankan perintah Git berikut:
 
  
+ # P15 - Laporan Lanjutan, Pencetakan, dan Penguatan Arsitektur MVC
+
+## G. Penguatan Arsitektur MVC
+
+### G.1. Meninjau Alur dan Pemisahan Tanggung Jawab MVC
+
+Pada tahap ini dilakukan peninjauan terhadap alur pemrosesan permintaan pada fitur Laporan Sewa, mulai dari pengguna mengakses URL hingga aplikasi menghasilkan tampilan laporan atau keluaran cetak.
+
+#### Alur Pemrosesan Aplikasi
+
+Alur pemrosesan fitur Laporan Sewa pada aplikasi Sistem Informasi Penyewaan Kendaraan adalah sebagai berikut:
+
+1. **Pengguna mengakses URL**
+
+   Admin membuka halaman laporan sewa melalui browser dengan alamat:
+
+   `http://localhost/dpwl-2522500041/admin/laporan/sewa`
+
+2. **Front Controller (`index.php`)**
+
+   File `index.php` menerima permintaan dari browser sebagai pintu masuk utama aplikasi.
+
+3. **Router (`routes.php`)**
+
+   Router membaca alamat URL dan menentukan Controller serta method yang harus dijalankan berdasarkan konfigurasi route.
+
+4. **Controller (`Laporan_controller.php`)**
+
+   Controller memeriksa hak akses admin, membaca parameter tanggal, melakukan validasi, memanggil Model, dan menentukan View yang akan ditampilkan.
+
+5. **Model (`Dasbor_model.php`)**
+
+   Model mengelola proses pengambilan data laporan dari basis data MySQL menggunakan kueri SQL.
+
+6. **Basis Data MySQL**
+
+   Basis data menyediakan data transaksi penyewaan, pembayaran valid, denda, dan informasi terkait lainnya.
+
+7. **View**
+
+   Data yang telah diproses ditampilkan melalui:
+   - `application/views/admin/laporan_sewa.php`
+   - `application/views/admin/laporan_sewa_cetak.php`
+
+   View pertama menampilkan laporan pada halaman admin, sedangkan View kedua menampilkan laporan dalam format siap cetak.
+
+#### Pemisahan Tanggung Jawab
+
+| Komponen | Tanggung Jawab |
+|---|---|
+| Front Controller | Menerima seluruh permintaan aplikasi melalui `index.php`. |
+| Router | Menentukan Controller dan method berdasarkan URL. |
+| Controller | Mengatur hak akses, parameter, validasi, alur proses, dan pemilihan View. |
+| Model | Mengelola kueri serta pengambilan data dari basis data. |
+| Basis Data | Menyimpan data penyewaan, pembayaran, dan denda. |
+| View | Menampilkan data laporan dan keluaran siap cetak kepada pengguna. |
+
+#### Hasil Peninjauan
+
+Berdasarkan implementasi fitur P15, pemisahan tanggung jawab MVC diterapkan dengan membedakan proses penerimaan permintaan, pengolahan data, pengendalian proses, dan penyajian informasi.
+
+Dengan pemisahan tersebut, kode program menjadi lebih terstruktur dan lebih mudah dipelihara.
+
+### G.2. Memetakan MVC Buatan Sendiri dengan Framework Web
+
+Pada tahap ini dilakukan pemetaan konsep MVC buatan sendiri (Homemade MVC) yang digunakan dalam aplikasi Sistem Informasi Penyewaan Kendaraan dengan framework web CodeIgniter 3.
+
+#### Perbandingan Struktur MVC
+
+| Komponen | Homemade MVC DPWL | CodeIgniter 3 |
+|---|---|---|
+| Front Controller | `index.php` | `index.php` |
+| Routing | `system/core/Router.php` dan `application/config/routes.php` | `system/core/Router.php` dan `application/config/routes.php` |
+| Controller | `application/controllers/` | `application/controllers/` |
+| Model | `application/models/` | `application/models/` |
+| View | `application/views/` | `application/views/` |
+| Konfigurasi | `application/config/` | `application/config/` |
+
+#### Penjelasan Perbandingan
+
+1. **Front Controller**
+
+   Kedua pendekatan menggunakan `index.php` sebagai pintu masuk utama permintaan aplikasi.
+
+2. **Routing**
+
+   Routing bertugas menentukan tujuan pemrosesan berdasarkan URL yang diakses pengguna. Pada aplikasi Homemade MVC, proses ini menggunakan Router dan konfigurasi route sendiri.
+
+3. **Controller**
+
+   Controller mengatur alur pemrosesan permintaan, memanggil Model, serta menentukan View yang akan ditampilkan.
+
+4. **Model**
+
+   Model bertanggung jawab terhadap pengolahan dan pengambilan data dari basis data.
+
+5. **View**
+
+   View bertanggung jawab menyajikan informasi kepada pengguna dalam bentuk halaman aplikasi.
+
+6. **Konfigurasi**
+
+   Direktori konfigurasi digunakan untuk menyimpan pengaturan aplikasi, termasuk konfigurasi route.
+
+#### Hasil Pemetaan
+
+Homemade MVC yang dikembangkan pada praktikum DPWL memiliki konsep dasar yang serupa dengan CodeIgniter 3, yaitu memisahkan tanggung jawab antara Controller, Model, dan View.
+
+Namun, struktur internal, mekanisme routing, serta implementasi setiap komponennya dapat berbeda.
+
+Pada tahap ini tidak dilakukan instalasi, implementasi, ataupun migrasi aplikasi ke CodeIgniter 3. Perbandingan dilakukan untuk memahami konsep dan struktur arsitektur MVC.
+
+### G.3. Mendokumentasikan Penguatan MVC
+
+Berdasarkan hasil peninjauan G.1 dan G.2, dapat disimpulkan bahwa aplikasi Sistem Informasi Penyewaan Kendaraan telah menerapkan konsep arsitektur MVC melalui pembagian tugas antara Front Controller, Router, Controller, Model, dan View.
+
+Fitur Laporan Sewa P15 menjadi contoh penerapan konsep tersebut karena proses pengendalian permintaan, pengambilan data, dan penyajian laporan dilakukan pada komponen yang berbeda.
+
+Pemahaman terhadap konsep Homemade MVC dan CodeIgniter 3 juga memberikan dasar untuk mempelajari framework web pada pertemuan atau mata kuliah berikutnya.
+
+#### Kesimpulan
+
+1. Memahami alur pemrosesan permintaan dari browser hingga View ditampilkan.
+2. Memahami tanggung jawab setiap komponen dalam arsitektur MVC.
+3. Memahami pemisahan proses pengolahan data dan penyajian informasi.
+4. Mengetahui kesamaan konsep Homemade MVC dengan CodeIgniter 3.
+5. Memahami bahwa framework memiliki struktur internal dan mekanisme implementasi yang dapat berbeda.
+
+Dengan selesainya tahap G1, G2, dan G3, dokumentasi penguatan arsitektur MVC pada Praktikum P15 telah disusun sebagai persiapan mempelajari framework web.
+
+ 
+
  
